@@ -25,7 +25,7 @@ Ankiのflashcardを習熟度ベースで管理し、低習熟度の単語に対�
 
 #### 設定
 
-`src/main.rs` の定数で設定:
+`crates/anki_utils/src/main.rs` の定数で設定:
 
 ```rust
 const TARGET_DECK: &str = "youtube4";           // 対象のAnki deck名
