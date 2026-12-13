@@ -1,0 +1,14 @@
+[package]
+name = "anki_teacher_sync"
+version.workspace = true
+edition.workspace = true
+description = "Pushes the target Anki deck to the English Teacher Vocabulary Google Doc"
+
+[dependencies]
+anki_core.workspace = true
+chrono.workspace = true
+clap.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true

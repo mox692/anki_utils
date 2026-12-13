@@ -17,7 +17,7 @@ pub fn generate_sentence(
     word: &str,
     meaning: &str,
 ) -> Result<SentenceResult, Box<dyn Error>> {
-    let clean_word = crate::utils::clean_html_entities(word);
+    let clean_word = anki_core::utils::clean_html_entities(word);
 
     let system_prompt = r#"
 You are an English learning assistant.

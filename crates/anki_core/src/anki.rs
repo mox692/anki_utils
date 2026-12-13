@@ -22,25 +22,43 @@ pub struct NoteInfo {
     pub tags: Vec<String>,
 }
 
+/// Field names tried, in order, for a note's word and for its meaning.
+const WORD_FIELDS: [&str; 3] = ["単語", "Front", "表面"];
+const MEANING_FIELDS: [&str; 3] = ["意味", "Back", "裏面"];
+
+impl NoteInfo {
+    /// The raw (HTML) value of the first of `names` that this note has.
+    pub fn field(&self, names: &[&str]) -> Option<&str> {
+        names
+            .iter()
+            .find_map(|name| self.fields.get(*name))
+            .map(|f| f.value.as_str())
+    }
+
+    /// The raw (HTML) word and meaning fields; a missing field is "".
+    pub fn raw_word_and_meaning(&self) -> (&str, &str) {
+        (
+            self.field(&WORD_FIELDS).unwrap_or_default(),
+            self.field(&MEANING_FIELDS).unwrap_or_default(),
+        )
+    }
+}
+
 #[derive(Debug, Deserialize)]
 pub struct FieldValue {
     pub value: String,
-    #[allow(dead_code)]
     pub order: i32,
 }
 
 #[derive(Debug, Deserialize)]
 pub struct CardInfo {
     #[serde(rename = "cardId")]
-    #[allow(dead_code)]
     pub card_id: i64,
     pub note: i64,
     pub interval: i64,
     #[serde(default)]
-    #[allow(dead_code)]
     pub lapses: i64,
     #[serde(default)]
-    #[allow(dead_code)]
     pub reps: i64,
 }
 

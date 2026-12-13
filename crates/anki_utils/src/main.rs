@@ -1,20 +1,17 @@
-mod anki;
 mod database;
 mod llm;
-mod mastery;
-mod utils;
 
-use anki::{CardInfo, NoteInfo, invoke, sync_anki};
+use anki_core::anki::{CardInfo, NoteInfo, invoke, sync_anki};
+use anki_core::mastery::calculate_note_to_mastery;
+use anki_core::utils::{clean_html_entities, compute_hash};
 use chrono::Local;
 use database::{get_low_mastery_cards, insert_flashcard, setup_database, update_mastery_scores};
 use llm::generate_sentence;
-use mastery::calculate_note_to_mastery;
 use reqwest::blocking::Client;
 use rusqlite::Connection;
 use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::error::Error;
-use utils::{clean_html_entities, compute_hash};
 
 const TARGET_DECK: &str = "youtube5";
 const MASTERY_THRESHOLD: f64 = 30.0;
@@ -150,24 +147,9 @@ fn fetch_and_store_notes(
 }
 
 fn extract_word_and_meaning(note: &NoteInfo) -> Option<(String, String)> {
-    let word_raw = note
-        .fields
-        .get("単語")
-        .or_else(|| note.fields.get("Front"))
-        .or_else(|| note.fields.get("表面"))
-        .map(|f| f.value.clone())
-        .unwrap_or_default();
-
-    let meaning_raw = note
-        .fields
-        .get("意味")
-        .or_else(|| note.fields.get("Back"))
-        .or_else(|| note.fields.get("裏面"))
-        .map(|f| f.value.clone())
-        .unwrap_or_default();
-
-    let word = clean_html_entities(&word_raw);
-    let meaning = clean_html_entities(&meaning_raw);
+    let (word_raw, meaning_raw) = note.raw_word_and_meaning();
+    let word = clean_html_entities(word_raw);
+    let meaning = clean_html_entities(meaning_raw);
 
     if word.is_empty() {
         println!(
